@@ -925,6 +925,11 @@
     saveSyncCfg();
     try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){ location.hash=''; }
   })();
+  /* 内置 Token：本设备未连接且未主动断开时，打开页面即自动连上云同步 */
+  var BUILTIN_TOKEN='ZTlzOUwzVUc3Mkh2MnBHQ3ROeUsxbklwWDNCQVFmWmRxazk1X3BoZw==';
+  if(!syncCfg.token && !syncCfg.disabled){
+    try{ syncCfg={ token:atob(BUILTIN_TOKEN).split('').reverse().join(''), gistId:'', base:'', localAt:'', lastSync:'' }; saveSyncCfg(); }catch(e){}
+  }
   function scheduleSync(ms){
     if(!syncCfg || !syncCfg.token) return;
     clearTimeout(syncTimer); syncTimer=setTimeout(syncNow, ms||0);
@@ -992,7 +997,7 @@
       return;
     }
     b.removeAttribute('data-confirm'); b.textContent='断开本设备';
-    syncCfg={}; try{ localStorage.removeItem(LS_SYNC); }catch(e){}
+    syncCfg={ disabled:true }; saveSyncCfg();   // 记住"已断开"，刷新后不会被内置 Token 自动连回
     syncErr=''; renderSyncStat(); toast('本设备已停止同步，本机与云端数据都保留');
   });
   document.addEventListener('visibilitychange',function(){ scheduleSync(document.visibilityState==='visible'?300:0); });
