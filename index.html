@@ -926,9 +926,14 @@
     try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){ location.hash=''; }
   })();
   /* 内置 Token：本设备未连接且未主动断开时，打开页面即自动连上云同步 */
-  var BUILTIN_TOKEN='ZTlzOUwzVUc3Mkh2MnBHQ3ROeUsxbklwWDNCQVFmWmRxazk1X3BoZw==';
-  if(!syncCfg.token && !syncCfg.disabled){
-    try{ syncCfg={ token:atob(BUILTIN_TOKEN).split('').reverse().join(''), gistId:'', base:'', localAt:'', lastSync:'' }; saveSyncCfg(); }catch(e){}
+  var BUILTIN_TOKEN='SERhVmsyUm1hQ2N4b0FDYW1BaXJxVmFWaTJPYlZiTW1lMjhWX3BoZw==';
+  if(!syncCfg.disabled && !syncCfg.manual){
+    try{
+      var bt=atob(BUILTIN_TOKEN).split('').reverse().join('');
+      if(!syncCfg.token) syncCfg={ token:bt, gistId:'', base:'', localAt:'', lastSync:'' };
+      else if(syncCfg.token!==bt){ syncCfg.token=bt; syncErr=''; }   // 换了内置 Token：同一账号同一份 Gist，保留同步进度
+      saveSyncCfg();
+    }catch(e){}
   }
   function scheduleSync(ms){
     if(!syncCfg || !syncCfg.token) return;
@@ -985,7 +990,7 @@
   $('btnSyncConnect').addEventListener('click',function(){
     var t=$('syncToken').value.trim();
     if(!t){ toast('请先粘贴 GitHub Token'); return; }
-    syncCfg={ token:t, gistId:'', base:'', localAt:'', lastSync:'' };   // localAt 为空 → 首次必与云端合并，不会丢本机记录
+    syncCfg={ token:t, manual:true, gistId:'', base:'', localAt:'', lastSync:'' };   // manual：手动填的不被内置 Token 覆盖；localAt 为空 → 首次必与云端合并，不会丢本机记录
     saveSyncCfg(); $('syncToken').value=''; syncNow(true);
   });
   $('btnSyncNow').addEventListener('click',function(){ syncNow(true); });
