@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>行测 1.5 万题 · 备考打卡</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --ink:#1f2740; --sub:#7b849c; --line:#e8ecf5;
+    --main:#4f46e5; --main-l:#eeedff; --teal:#0ea5a4; --teal-l:#e3f7f6;
+    --amber:#f59e0b; --amber-l:#fff4e0; --red:#ef4444;
+    --sh:0 2px 12px rgba(31,39,64,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px; line-height:1.6; padding-bottom:calc(72px + env(safe-area-inset-bottom));
+  }
+  header{
+    position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+    padding:10px 16px 12px;padding-top:calc(10px + env(safe-area-inset-top));
+  }
+  .h-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .h-title{font-size:16px;font-weight:700;letter-spacing:.2px}
+  .h-sub{font-size:11px;color:var(--sub)}
+  .h-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+  .h-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--main),var(--teal));transition:width .35s}
+  .h-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:5px}
+  .h-meta b{color:var(--main);font-size:12px}
+  main{max-width:640px;margin:0 auto;padding:14px 14px 20px}
+  .page{display:none}.page.on{display:block}
+  .card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px;margin-bottom:12px}
+  .card.tight{padding:12px 14px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .tag{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--main-l);color:var(--main)}
+  .tag.teal{background:var(--teal-l);color:var(--teal)}
+  .tag.amber{background:var(--amber-l);color:#b45309}
+  .muted{color:var(--sub);font-size:12px}
+  .big{font-size:26px;font-weight:800;line-height:1.1}
+  h2{font-size:15px;margin:0 0 10px;font-weight:700}
+  h3{font-size:13px;margin:0 0 6px;font-weight:700}
+  .datebar{display:flex;align-items:center;gap:8px}
+  .datebar button,.mini,.btn{
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:10px;padding:8px 11px;font-size:13px;font-family:inherit;cursor:pointer;
+  }
+  .datebar button:active,.mini:active,.btn:active{background:var(--main-l)}
+  .datebar input[type=date]{
+    flex:1;min-width:0;font-size:16px;font-family:inherit;border:1px solid var(--line);
+    border-radius:10px;padding:7px 9px;background:#fff;color:var(--ink)
+  }
+  .btn.primary{background:var(--main);color:#fff;border-color:var(--main);font-weight:600}
+  .btn.ghost{color:var(--sub)}
+  .btn.danger{color:var(--red);border-color:#fecaca}
+  .btn.full{width:100%;text-align:center}
+  .ring-wrap{display:flex;align-items:center;gap:16px;margin-top:12px}
+  .ring{position:relative;width:84px;height:84px;flex:none}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .txt b{font-size:19px;line-height:1}.ring .txt span{font-size:10px;color:var(--sub)}
+  .group{margin-top:14px}
+  .g-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .g-head .g-name{font-size:13px;font-weight:700}
+  .g-hint{font-size:11px;color:var(--sub)}
+  .task{
+    display:flex;align-items:flex-start;gap:10px;padding:10px 10px;border:1px solid var(--line);
+    border-radius:12px;margin-bottom:7px;cursor:pointer;background:#fff;transition:.15s;
+  }
+  .task:active{transform:scale(.995)}
+  .task.done{background:var(--teal-l);border-color:#c9efec}
+  .task input{display:none}
+  .box{width:20px;height:20px;flex:none;border:2px solid #cbd3e4;border-radius:6px;margin-top:2px;position:relative}
+  .task.done .box{background:var(--teal);border-color:var(--teal)}
+  .task.done .box:after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+  .t-body{flex:1;min-width:0}
+  .t-name{font-size:13.5px;line-height:1.45}
+  .task.done .t-name{color:#4a6b6a;text-decoration:line-through;text-decoration-color:#9fd6d2}
+  .t-note{font-size:11px;color:var(--sub);margin-top:2px}
+  .qty{font-size:11px;color:var(--main);background:var(--main-l);border-radius:6px;padding:2px 6px;flex:none;white-space:nowrap;margin-top:2px}
+  .inputline{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .inputline input[type=number],.inputline input[type=text],.inputline input[type=date],textarea,select{
+    font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:10px;
+    padding:9px 10px;background:#fff;color:var(--ink);width:100%
+  }
+  textarea{resize:vertical;min-height:64px;line-height:1.55}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:12px;padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--main);cursor:pointer}
+  .chip:active{background:var(--main-l)}
+  .notice{background:var(--amber-l);border:1px solid #fde3b0;color:#92400e;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.55;margin-top:12px}
+  .notice b{color:#b45309}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .stat{background:#f8faff;border-radius:12px;padding:10px 8px;text-align:center}
+  .stat b{display:block;font-size:17px;color:var(--main)}
+  .stat span{font-size:10.5px;color:var(--sub)}
+  .week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+  .day{
+    border:1px solid var(--line);border-radius:10px;padding:8px 3px;text-align:center;background:#fff;cursor:pointer;min-height:76px
+  }
+  .day.today{border-color:var(--main);box-shadow:0 0 0 2px var(--main-l)}
+  .day.sun{background:#fffaf2}
+  .day .dw{font-size:10px;color:var(--sub)}
+  .day .dd{font-size:12px;font-weight:700;margin:2px 0}
+  .day .mini-bar{height:4px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 3px 3px}
+  .day .mini-bar i{display:block;height:100%;background:var(--teal)}
+  .day .dn{font-size:9.5px;color:var(--sub)}
+  .field{margin-top:12px}
+  .field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px}
+  .field .hint{font-size:11px;color:var(--sub);font-weight:400;margin-left:4px}
+  details{background:#fff;border-radius:16px;box-shadow:var(--sh);margin-bottom:10px;overflow:hidden}
+  summary{padding:13px 14px;font-size:14px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:"＋";color:var(--main);font-size:18px;font-weight:400}
+  details[open] summary:after{content:"－"}
+  .d-body{padding:0 14px 14px;font-size:13px;color:#3d465e}
+  .d-body ul{padding-left:18px;margin:6px 0}
+  .d-body li{margin:4px 0}
+  .d-body ol{padding-left:20px;margin:6px 0}
+  .d-body ol li{margin:5px 0}
+  .d-body p{margin:6px 0}
+  .kbd{font-size:11px;background:#f1f3f9;border-radius:5px;padding:1px 5px;color:#5a6480}
+  nav{
+    position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(10px);border-top:1px solid var(--line);
+    display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  nav button{flex:1;border:0;background:none;font-family:inherit;font-size:10.5px;color:var(--sub);padding:5px 0;cursor:pointer}
+  nav button .ic{display:block;font-size:19px;line-height:1.3}
+  nav button.on{color:var(--main);font-weight:700}
+  .toast{
+    position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(12px);
+    background:#1f2740;color:#fff;font-size:12.5px;padding:9px 16px;border-radius:99px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:50;white-space:nowrap
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .divider{height:1px;background:var(--line);margin:12px 0}
+  .ok{color:var(--teal);font-size:11px}
+  .tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px;table-layout:fixed}
+  .tbl th{text-align:left;font-size:11px;color:var(--sub);font-weight:600;padding:5px 6px;border-bottom:1px solid var(--line)}
+  .tbl td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5;word-break:break-word}
+  .tbl th:nth-child(2),.tbl td:nth-child(2){width:76px}
+  .tbl td:nth-child(2){color:var(--main);font-weight:700;white-space:nowrap}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl tr.sum td{background:var(--main-l);border-radius:8px}
+  .logic{margin-top:6px;padding-left:18px}
+  .logic li{margin:8px 0;font-size:13px;line-height:1.6}
+  .logic b{color:var(--main)}
+  .sub-h{font-size:12.5px;font-weight:700;color:var(--teal);margin:14px 0 4px}
+  .sub-h:first-child{margin-top:4px}
+  details.inner{background:#f8faff;box-shadow:none;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+  details.inner summary{padding:9px 12px;font-size:12.5px;font-weight:600}
+  details.inner .d-body{padding:0 12px 10px;font-size:12.5px}
+  .toc{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .toc::-webkit-scrollbar{display:none}
+  .toc button{flex:none;font-family:inherit;font-size:12px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--main);font-weight:600;cursor:pointer}
+  .toc button:active{background:var(--main-l)}
+  details.sec-fold{background:none;box-shadow:none;border-radius:0;overflow:visible;margin:0 0 12px}
+  details.sec-fold>summary{
+    justify-content:flex-start;gap:8px;padding:12px 14px;margin-bottom:10px;
+    background:var(--card);border-radius:14px;box-shadow:var(--sh);scroll-margin-top:92px;
+  }
+  details.sec-fold>summary .no{width:22px;height:22px;flex:none;border-radius:7px;background:var(--main);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  details.sec-fold>summary .st{font-size:14px;font-weight:700}
+  details.sec-fold>summary .sd{font-size:11px;color:var(--sub);margin-left:auto;white-space:nowrap;font-weight:400}
+  details.sec-fold>summary:after{margin-left:4px;flex:none}
+  .storage-ok{color:var(--teal);font-weight:600}
+  .storage-bad{color:var(--red);font-weight:600}
+  .storage-wait{color:var(--amber);font-weight:600}
+  #syncToken{font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;color:var(--ink);width:100%}
+  .steps{margin:6px 0 0;padding-left:18px;color:var(--sub);font-size:12px;line-height:1.7}
+  .steps a{color:var(--main)}
+  .ln{display:flex;gap:10px;align-items:baseline;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px;line-height:1.6}
+  .ln:last-child{border-bottom:0}
+  .ln .k{flex:none;width:82px;color:var(--main);font-weight:700;font-size:12.5px}
+  .ln .v{flex:1;min-width:0}
+  .ln .v b{color:var(--ink)}
+  .one-line{font-size:13px;line-height:1.7;margin:4px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-top">
+    <div class="h-title">行测 1.5 万题 · 备考打卡</div>
+    <div class="h-sub" id="hToday"></div>
+  </div>
+  <div class="h-bar"><i id="hBar" style="width:0%"></i></div>
+  <div class="h-meta"><span>累计刷题 <b id="hSum">0</b> / <span id="hGoal">15000</span> 题</span><span id="hPct">0%</span></div>
+</header>
+
+<main>
+  <!-- ============ 今日打卡 ============ -->
+  <section class="page on" id="p-today">
+    <div class="card">
+      <div class="datebar">
+        <button id="dPrev">‹</button>
+        <input type="date" id="dPick">
+        <button id="dNext">›</button>
+        <button id="dToday" class="mini">今天</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><span class="tag" id="dPhase">—</span> <span class="tag teal" id="dWeek">—</span></div>
+        <span class="muted" id="dTarget">—</span>
+      </div>
+      <div class="ring-wrap">
+        <div class="ring">
+          <svg width="84" height="84">
+            <circle cx="42" cy="42" r="35" fill="none" stroke="#e8ecf5" stroke-width="8"/>
+            <circle id="ringC" cx="42" cy="42" r="35" fill="none" stroke="#0ea5a4" stroke-width="8"
+                    stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="219.9"/>
+          </svg>
+          <div class="txt"><b id="ringN">0%</b><span>今日任务</span></div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div class="muted">今日已记录题量</div>
+          <div class="big" id="dCount">0 <span style="font-size:13px;color:var(--sub);font-weight:500">题</span></div>
+          <div class="muted" id="dStreak">连续打卡 0 天</div>
+        </div>
+      </div>
+      <div class="inputline">
+        <input type="number" id="countInput" min="0" step="10" inputmode="numeric" placeholder="填入今日题量">
+        <button class="btn primary" id="btnAuto">按勾选填入</button>
+      </div>
+      <div class="chips">
+        <span class="chip" data-add="20">+20</span><span class="chip" data-add="50">+50</span>
+        <span class="chip" data-add="100">+100</span><span class="chip" data-add="200">+200</span>
+        <span class="chip" id="chipGoal">补到目标</span>
+      </div>
+    </div>
+
+    <div class="card" id="taskCard">
+      <div class="row"><h2 style="margin:0">今日任务清单</h2><span class="muted" id="taskStat">0 / 0</span></div>
+      <div id="taskList"></div>
+      <div class="field">
+        <label>当日备注 <span class="hint">卡点、错题规律、状态</span></label>
+        <textarea id="dayNote" placeholder="例：资料分析速算慢，图推对称规律错 3 题…"></textarea>
+      </div>
+    </div>
+
+    <div class="notice" id="todayNotice"></div>
+  </section>
+
+  <!-- ============ 周视图 ============ -->
+  <section class="page" id="p-week">
+    <div class="card">
+      <div class="row">
+        <button id="wPrev" class="mini">‹ 上一周</button>
+        <b id="wLabel" style="font-size:14px">—</b>
+        <button id="wNext" class="mini">下一周 ›</button>
+      </div>
+      <div class="muted" id="wRange" style="margin-top:6px;text-align:center"></div>
+      <div class="week-strip" id="wStrip"></div>
+      <div class="stat-grid">
+        <div class="stat"><b id="wSum">0</b><span>本周题量</span></div>
+        <div class="stat"><b id="wRate">0%</b><span>任务完成率</span></div>
+        <div class="stat"><b id="wDays">0</b><span>打卡天数</span></div>
+      </div>
+      <div class="muted" id="wRef" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2>周总结四项 <span class="muted" style="font-weight:400">周日晚间填写</span></h2>
+      <div class="muted" id="wSumHint"></div>
+      <div class="field"><label>1. 错题规律统计</label><textarea data-wk="a" placeholder="哪类题型反复错、错因归类…"></textarea></div>
+      <div class="field"><label>2. 本周完成率（学习效率）</label><textarea data-wk="b" placeholder="计划 / 实际、时间都花在哪了…"></textarea></div>
+      <div class="field"><label>3. 模考问题复盘</label><textarea data-wk="c" placeholder="时间分配、涂卡、卡壳点…"></textarea></div>
+      <div class="field"><label>4. 制定下周学习计划</label><textarea data-wk="d" placeholder="补弱重点、目标题量…"></textarea></div>
+      <div class="ok" id="wSaved"></div>
+    </div>
+  </section>
+
+  <!-- ============ 计划全览 ============ -->
+  <section class="page" id="p-plan">
+    <div class="toc" id="toc">
+      <button data-sec="sec1">① 总纲</button>
+      <button data-sec="sec2">② 阶段路线</button>
+      <button data-sec="sec3">③ 模块方法</button>
+      <button data-sec="sec4">④ 红线资源</button>
+    </div>
+
+    <details class="sec-fold" id="sec1" open>
+      <summary><span class="no">1</span><span class="st">总纲与原则</span><span class="sd">五条底层逻辑</span></summary>
+      <div class="card">
+        <div class="row"><b>1.5 万题 · 12 周</b><span class="muted">年前 7 周 → 年后 5 周</span></div>
+        <div class="one-line" style="color:var(--main);font-weight:600">必刷 → 补弱 → 申论 → 复盘 → 周日模考</div>
+        <div class="divider"></div>
+        <div class="ln"><span class="k">学练闭环</span><span class="v">一个模块听完<b>立刻</b>刷对应题，绝不全听完再做；课前看理论、课下画导图。</span></div>
+        <div class="ln"><span class="k">三大块优先</span><span class="v">资料、判断、言语是提分主力；资料回报比最高。<b>稳 80% 就省时间给别块</b>。</span></div>
+        <div class="ln"><span class="k">复盘规则</span><span class="v">想 5 分钟不抄答案 → 对错都复盘考点/方法/错因 → 当天归档 → 补 3 道基础题 → 次日再复盘。</span></div>
+        <div class="ln"><span class="k">套卷闭环</span><span class="v">定时做 → 批改 → 逐题复盘 → 归类 → 回补理论 → 同类题巩固；套题阶段才练顺序与取舍。</span></div>
+        <div class="ln"><span class="k">临考收敛</span><span class="v">不开新模块、不啃偏题，回归导图 + 错题本 + 基础手感；背诵排到考前。</span></div>
+        <div class="notice" style="margin-top:10px">零基础五条：<b>保三大块</b> · 不比进度 · 固定时段 · 方法落到笔上 · <b>不中途换体系</b>。</div>
+      </div>
+    </details>
+
+    <details class="sec-fold" id="sec2">
+      <summary><span class="no">2</span><span class="st">12 周阶段路线</span><span class="sd">强度递增</span></summary>
+      <div class="card">
+        <div class="ln"><span class="k">前 5 周</span><span class="v"><b>查缺补漏</b> 200 题/天：必刷 70 + 次补弱 35 + 主补弱 100；申论每周至少 1 套，晚上复盘与小题。</span></div>
+        <div class="ln"><span class="k">后 2 周</span><span class="v"><b>限时提速</b> 约 300 题/天：四大块套题找手感控时间，下午申论专项，晚上套卷复盘；末尾做年前大总结。</span></div>
+        <div class="ln"><span class="k">年后 5 周</span><span class="v"><b>冲刺提分</b> 套卷 + 复盘，逐个破高频易错、攻慢题型，背诵排到考前，模拟考场节奏直到考试。</span></div>
+        <div class="ln"><span class="k">每周日</span><span class="v"><b>雷打不动</b> 粉笔模考 + 周总结四项；入门期加重做错题、补导图、默写三大块框架。</span></div>
+        <div class="divider"></div>
+        <div class="muted">零基础对照：12 月中—1 月上理论速通入门刷题 ≈ 前 5 周前半；1 月上—联考前套题入门补漏 ≈ 后 2 周 + 年后 5 周。</div>
+      </div>
+    </details>
+
+    <details class="sec-fold" id="sec3">
+      <summary><span class="no">3</span><span class="st">模块方法论</span><span class="sd">一句一块</span></summary>
+      <div class="card">
+        <div class="ln"><span class="k">逻辑填空</span><span class="v">先看成语意思，<b>逻辑对应更重要</b>；词课 → 海海刷 → 600 题，2 月中起每天复习 50 词。</span></div>
+        <div class="ln"><span class="k">片段阅读</span><span class="v">先抓<b>行文脉络与主题词</b>，再匹配选项；稳 80% 后提速。</span></div>
+        <div class="ln"><span class="k">数量关系</span><span class="v">从简单知识点逐个学透（工程、周期、溶液、容斥、利润…），每天 10 道限时 12–15 分钟，次日再复盘。</span></div>
+        <div class="ln"><span class="k">图推</span><span class="v">吃的是图形敏感度：熟悉各类型考点，<b>每天一组不断</b>，考前一周也做。</span></div>
+        <div class="ln"><span class="k">定义 / 类比</span><span class="v">定义只画关键词对应、选四项里最贴近的；类比添最少字造句。</span></div>
+        <div class="ln"><span class="k">逻辑判断</span><span class="v">不被选项带跑偏，按题型归类常复习导图，熟记质疑/假设套路与关联词翻译。</span></div>
+        <div class="ln"><span class="k">资料分析</span><span class="v"><b>公式是死的、方法是活的</b>：默写公式 + 速算 + 快速定题型；难题三遍才算过。合格线 <b>4 篇 25 分钟、正确率 85%</b>；同一错因连出两套就专项补。</span></div>
+        <div class="divider"></div>
+        <div class="ln"><span class="k">申论小题</span><span class="v"><b>分是抄出来的</b>：找要点 + 合并同类项，对策来自材料现成或反推，不自己编。</span></div>
+        <div class="ln"><span class="k">公文 / 作文</span><span class="v">公文内容全来自材料、格式只是形式；作文立意与分论点锁定题干+材料，论证靠逻辑闭环。</span></div>
+        <div class="ln"><span class="k">申论节奏</span><span class="v">系统课搭框架 → 每日小题 + 公文限时 → <b>只复盘真题</b> → 每周 1 篇手写作文改三处 → 轻量积累规范表达与热点维度。</span></div>
+        <div class="divider"></div>
+        <div class="muted">申论 150min / 4 题（宏观长材料）；山东综应 120min / 3 题（基层碎片材料）。</div>
+      </div>
+    </details>
+
+    <details class="sec-fold" id="sec4">
+      <summary><span class="no">4</span><span class="st">红线与资源</span><span class="sd">三条不可破</span></summary>
+      <div class="card">
+        <div class="ln"><span class="k">上午红线</span><span class="v"><b>绝对不停下来复盘</b>——保持连续节奏，考场才不会因一题卡住就慌。</span></div>
+        <div class="ln"><span class="k">每周红线</span><span class="v">周日模考 + 周总结闭环，雷打不动。</span></div>
+        <div class="ln"><span class="k">强度红线</span><span class="v">200 → 300 题递增，不平均用力、不中途换体系。</span></div>
+        <div class="divider"></div>
+        <div class="muted">资源：《小黑政治理论 500 题》·《花生超粉笔》题本</div>
+      </div>
+    </details>
+
+  </section>
+
+  <!-- ============ 设置 ============ -->
+  <section class="page" id="p-set">
+    <div class="card">
+      <h2>周期设置</h2>
+      <div class="field"><label>年前 7 周起始日 <span class="hint">建议周一</span></label><input type="date" id="setPre"></div>
+      <div class="field"><label>年后 5 周起始日 <span class="hint">建议周一</span></label><input type="date" id="setPost"></div>
+      <div class="field"><label>总目标题量</label><input type="number" id="setGoal" min="1" step="500"></div>
+      <button class="btn primary full" id="btnSaveSet" style="margin-top:14px">保存设置</button>
+      <div class="muted" style="margin-top:8px">周次自动排布：第 1–7 周从「年前起始日」顺排，第 8–12 周从「年后起始日」顺排；两段之间为休整期，可自由记录题量。</div>
+    </div>
+    <div class="card">
+      <h2>存储状态 <span class="muted" style="font-weight:400">长期使用自检</span></h2>
+      <div id="storageStat"></div>
+      <div class="divider"></div>
+      <div class="muted">每次操作都会先写入本机浏览器，断网也能正常打卡。开启下方「云同步」后，会自动上传到你自己的私密 GitHub Gist，换设备也能接着用；没开同步时请定期导出备份。</div>
+    </div>
+    <div class="card">
+      <h2>云同步 <span class="muted" style="font-weight:400">GitHub Gist · 多设备共用</span></h2>
+      <div id="syncStat"></div>
+      <div id="syncSetup">
+        <div class="field"><label for="syncToken">GitHub Token <span class="hint">只需勾选 gist 权限</span></label><input type="password" id="syncToken" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></div>
+        <button class="btn primary full" id="btnSyncConnect" style="margin-top:12px">连接并同步</button>
+        <ol class="steps">
+          <li>电脑或手机浏览器登录 GitHub，打开 <a href="https://github.com/settings/tokens/new?scopes=gist&description=%E8%A1%8C%E6%B5%8B%E6%89%93%E5%8D%A1%E5%90%8C%E6%AD%A5" target="_blank" rel="noopener">新建 Token 页面</a>（Tokens (classic)）。</li>
+          <li>Expiration 选 No expiration 或足够长，只勾选 <b>gist</b>，点 Generate token。</li>
+          <li>复制 ghp_ 开头的 Token 粘贴到上面，点「连接并同步」。</li>
+          <li>其他设备填同一个 Token 即可，会自动找到同一份数据并与本机已有记录合并。</li>
+        </ol>
+      </div>
+      <div id="syncOn" style="display:none;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn primary" id="btnSyncNow">立即同步</button>
+        <button class="btn danger" id="btnSyncOff">断开本设备</button>
+      </div>
+      <div class="muted" style="margin-top:8px">Token 只保存在本设备浏览器里，数据存在你自己账号下的私密 Gist。打卡后约 2 秒自动上传；打开或切回页面时自动拉取。两台设备都离线改过时会合并：同一天的勾选取并集、题量取较大值。</div>
+    </div>
+    <div class="card">
+      <h2>数据管理</h2>
+      <div class="divider"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn primary" id="btnExport">导出备份</button>
+        <button class="btn" id="btnImport">导入备份</button>
+        <button class="btn" id="btnRestore" style="display:none">恢复导入前数据</button>
+        <button class="btn danger" id="btnClear">清空全部</button>
+        <input type="file" id="fileInput" accept="application/json,.json" style="display:none">
+      </div>
+      <div class="divider"></div>
+      <div class="muted" id="dataStat"></div>
+      <div class="muted" style="margin-top:6px">导入或清空前会自动在本机留一份「导入前数据」，误操作可一键恢复。</div>
+    </div>
+    <div class="card">
+      <h2>节奏预估</h2>
+      <div class="muted" id="forecast">记录几天后这里会给出按当前节奏的预计总题量。</div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-p="today" class="on"><span class="ic">✅</span>今日</button>
+  <button data-p="week"><span class="ic">📅</span>周视图</button>
+  <button data-p="plan"><span class="ic">📖</span>计划</button>
+  <button data-p="set"><span class="ic">⚙️</span>设置</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS = 'xingce15000_checkin_v1';
+  var LS_BAK = LS + '_before_import';
+  var LS_SYNC = LS + '_sync';                     // 云同步配置（Token 等），只存本设备
+  var SYNC_FILE = 'xingce15000_checkin.json';     // Gist 里的数据文件名
+  var VERSION = 2;
+  var DEFAULTS = {
+    version:VERSION, savedAt:'', lastExport:'',
+    settings:{ preStart:'2026-12-21', postStart:'2027-02-15', goal:15000 },
+    days:{}, weekly:{}
+  };
+
+  /* ---------- 基础工具 ---------- */
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function isObj(o){ return o && typeof o==='object' && !Array.isArray(o); }
+  function validDate(k){ return /^\d{4}-\d{2}-\d{2}$/.test(k) && !isNaN(parseD(k).getTime()); }
+  /* 统一清洗：兼容旧版本、手工编辑或损坏的备份，保证长期可读 */
+  function normalize(raw){
+    var s = isObj(raw) ? raw : {};
+    var out = clone(DEFAULTS);
+    var st = isObj(s.settings) ? s.settings : {};
+    out.settings = {
+      preStart: /^\d{4}-\d{2}-\d{2}$/.test(st.preStart||'') ? st.preStart : DEFAULTS.settings.preStart,
+      postStart: /^\d{4}-\d{2}-\d{2}$/.test(st.postStart||'') ? st.postStart : DEFAULTS.settings.postStart,
+      goal: Math.max(1, Number(st.goal)||15000)
+    };
+    var ds = isObj(s.days) ? s.days : {};
+    Object.keys(ds).forEach(function(k){
+      if(!validDate(k)) return;
+      var r = ds[k]; if(!isObj(r)) return;
+      var done = {};
+      if(isObj(r.done)) Object.keys(r.done).forEach(function(id){ if(r.done[id]) done[id]=true; });
+      var c = Number(r.count), cnt = isFinite(c)&&c>0 ? Math.round(c) : 0;
+      var note = typeof r.note==='string' ? r.note : '';
+      if(!Object.keys(done).length && !cnt && !note) return;   // 丢弃纯浏览产生的空壳
+      out.days[k] = { done:done, count:cnt, note:note };
+    });
+    var wk = isObj(s.weekly) ? s.weekly : {};
+    Object.keys(wk).forEach(function(k){
+      if(!/^W\d+$/.test(k) || !isObj(wk[k])) return;
+      var o={}; ['a','b','c','d'].forEach(function(f){ if(typeof wk[k][f]==='string') o[f]=wk[k][f]; });
+      if(Object.keys(o).length) out.weekly[k]=o;
+    });
+    out.savedAt = typeof s.savedAt==='string' ? s.savedAt : '';
+    out.lastExport = typeof s.lastExport==='string' ? s.lastExport : '';
+    return out;
+  }
+  var needMigrate = false;
+  function load(){
+    try{
+      var raw = localStorage.getItem(LS);
+      if(!raw) return clone(DEFAULTS);
+      var parsed = JSON.parse(raw), s = normalize(parsed);
+      // 旧版本或字段异常时，启动后静默写回一份干净数据（自愈，不丢合法记录）
+      if(!isObj(parsed) || parsed.version!==VERSION || JSON.stringify(s)!==JSON.stringify(parsed)) needMigrate = true;
+      return s;
+    }catch(e){ return clone(DEFAULTS); }
+  }
+  var state = load();
+  function storageOK(){
+    try{ var k='__probe__'; localStorage.setItem(k,'1'); localStorage.removeItem(k); return true; }
+    catch(e){ return false; }
+  }
+  function save(){
+    state.version=VERSION;
+    state.savedAt=new Date().toISOString();
+    try{ localStorage.setItem(LS, JSON.stringify(state)); scheduleSync(2000); return true; }
+    catch(e){
+      scheduleSync(500);   // 本机写不进时尽快推到云端
+
+      toast('⚠️ 未能写入本机存储，请勿关闭页面，先导出备份');
+      return false;
+    }
+  }
+  function saveBackup(){
+    try{ localStorage.setItem(LS_BAK, JSON.stringify(state)); return true; }catch(e){ return false; }
+  }
+  function hasBackup(){ try{ return !!localStorage.getItem(LS_BAK); }catch(e){ return false; } }
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return n<10 ? '0'+n : ''+n; }
+  function fmt(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function parseD(s){ var a=String(s).split('-').map(Number); return new Date(a[0],a[1]-1,a[2]); }
+  function addDays(d,n){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()+n); return x; }
+  function diffDays(a,b){ return Math.round((parseD(fmt(a))-parseD(fmt(b)))/86400000); }
+  var WEEKCN = ['周一','周二','周三','周四','周五','周六','周日'];
+  var toastTimer;
+  function toast(msg){
+    var t=$('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show');},1600);
+  }
+  function dayRec(ds){
+    if(!state.days[ds]) state.days[ds]={done:{},count:0,note:''};
+    var r=state.days[ds];
+    r.done=r.done||{}; r.count=Number(r.count)||0; r.note=r.note||'';
+    return r;
+  }
+  function weekStart(w){
+    return w<=7 ? addDays(parseD(state.settings.preStart),(w-1)*7)
+                : addDays(parseD(state.settings.postStart),(w-8)*7);
+  }
+  function weekOf(ds){
+    var d=parseD(ds);
+    for(var w=1;w<=12;w++){
+      var st=weekStart(w), diff=Math.round((d-st)/86400000);
+      if(diff>=0&&diff<=6) return {w:w,di:diff,start:st,phase:w<=5?'A':(w<=7?'B':'C')};
+    }
+    return null;
+  }
+  function phaseName(p){ return p==='A'?'前5周 · 查缺补漏':p==='B'?'后2周 · 限时提速':p==='C'?'年后5周 · 冲刺提分':'休整期 · 自由打卡'; }
+  /* 周期外（备考开始前 / 两段之间休整 / 考后）也沿用最近阶段的完整每日清单，不退化成单条自由打卡 */
+  function planInfo(ds){
+    var hit=weekOf(ds);
+    if(hit) return hit;
+    var d=parseD(ds), di=(d.getDay()+6)%7;
+    if(diffDays(d,weekStart(1))<0) return {w:1,di:di,phase:'A',off:true};
+    if(diffDays(d,addDays(weekStart(12),6))>0) return {w:12,di:di,phase:'C',off:true};
+    return {w:7,di:di,phase:'C',off:true};
+  }
+  function targetOf(info){
+    if(!info) return 0;
+    if(info.phase==='A') return 200;
+    if(info.phase==='B') return 300;
+    return 0;
+  }
+
+  /* ---------- 任务模板 ---------- */
+  var TEMPLATES = {
+    A:[
+      {name:'上午 · 只刷题不复盘',hint:'保持连续节奏',items:[
+        {id:'a1',t:'速算 + 政治理论 20 题',q:20},
+        {id:'a2',t:'图推 20 题',q:20},
+        {id:'a3',t:'定义 10 题',q:10},
+        {id:'a4',t:'类比 10 题',q:10},
+        {id:'a5',t:'资料分析 20 题（1 套）',q:20},
+        {id:'a6',t:'次补弱 30–40 题：巩固上周模块 / 数量基础',q:35}
+      ]},
+      {name:'下午 · 主补弱 + 申论',hint:'约 2h 专项',items:[
+        {id:'a7',t:'主补弱 100 题：正确率最低的大块专项（言语 / 判断 / 数量）',q:100},
+        {id:'a8',t:'申论学习（每周至少 1 套卷）',note:'模式A 每天1题 / 模式B 每天2题 / 模式C 一口气写完+次日听课复盘',q:0}
+      ]},
+      {name:'晚上 · 复盘 + 申论小题',hint:'',items:[
+        {id:'a9',t:'复盘白天已完成的刷题内容',q:0},
+        {id:'a10',t:'申论小题练习（概括、综合分析）',q:0}
+      ]}
+    ],
+    B:[
+      {name:'上午 · 限时提速',hint:'花生超粉笔题本',items:[
+        {id:'b1',t:'限时刷四大块套题（找手感、控时间）',q:200}
+      ]},
+      {name:'下午 · 申论专项',hint:'',items:[
+        {id:'b2',t:'申论专项（对策、公文、大作文）或写申论套卷',q:0}
+      ]},
+      {name:'晚上 · 复盘',hint:'',items:[
+        {id:'b3',t:'行测套卷复盘',q:0}
+      ]}
+    ],
+    C:[
+      {name:'套卷 + 查漏补缺',hint:'模拟考场节奏直到考试',items:[
+        {id:'c1',t:'重点做套卷 + 复盘',q:0},
+        {id:'c2',t:'逐个突破高频易错知识点',q:0},
+        {id:'c3',t:'攻克做题慢的题型',q:0},
+        {id:'c4',t:'背诵任务（安排到考前）',q:0},
+        {id:'c5',t:'模拟考场节奏',q:0}
+      ]}
+    ]
+  };
+  function sundayGroups(w){
+    var items=[
+      {id:'s_mock',t:'粉笔模考（雷打不动）',q:0},
+      {id:'s_1',t:'周总结 ① 错题规律统计',q:0},
+      {id:'s_2',t:'周总结 ② 本周完成率（学习效率）',q:0},
+      {id:'s_3',t:'周总结 ③ 模考问题复盘',q:0},
+      {id:'s_4',t:'周总结 ④ 制定下周学习计划',q:0}
+    ];
+    if(w===7) items.push({id:'s_pre',t:'年前 7 周大总结',q:0},{id:'s_post',t:'制定年后 5 周详细计划',q:0});
+    return [{name:'周日 · 模考 + 周总结闭环',hint:'晚间做本周大总结',items:items}];
+  }
+  function groupsOf(info){
+    if(!info) return [{name:'自由打卡',hint:'当前不在 12 周计划周期内',items:[{id:'f1',t:'自由刷题 / 记录题量',q:0}]}];
+    if(info.di===6 && !info.off) return sundayGroups(info.w);   // 真实周期内周日才走模考+周总结
+    return TEMPLATES[info.phase];                              // 周期外照常显示完整每日勾选清单
+  }
+  function flatItems(gs){ var a=[]; gs.forEach(function(g){g.items.forEach(function(it){a.push(it);});}); return a; }
+
+  /* ---------- 状态 ---------- */
+  var todayStr = fmt(new Date());
+  var curDate = todayStr;                       // 任何日期打开都停在当天，考后仍能继续打卡
+  var curWeek = planInfo(todayStr).w;
+
+  /* ---------- 顶部总进度 ---------- */
+  function totalCount(){
+    var s=0; Object.keys(state.days).forEach(function(k){ s+=Number(state.days[k].count)||0; }); return s;
+  }
+  function renderHeader(){
+    var sum=totalCount(), goal=Number(state.settings.goal)||15000;
+    var pct=Math.min(100,Math.round(sum/goal*1000)/10);
+    $('hBar').style.width=pct+'%'; $('hSum').textContent=sum.toLocaleString();
+    $('hGoal').textContent=goal.toLocaleString(); $('hPct').textContent=pct+'%';
+    $('hToday').textContent=todayStr.slice(5).replace('-','/')+' '+WEEKCN[(parseD(todayStr).getDay()+6)%7];
+    renderForecast();
+  }
+  function recordedDays(){
+    return Object.keys(state.days).filter(function(k){ var r=state.days[k]; return (Number(r.count)||0)>0 || Object.keys(r.done||{}).some(function(x){return r.done[x];}); });
+  }
+  function renderForecast(){
+    var ds=recordedDays(), sum=totalCount();
+    if(!ds.length){ $('forecast').textContent='记录几天后这里会给出按当前节奏的预计总题量。'; return; }
+    var avg=sum/ds.length;
+    var passed=0; for(var w=1;w<=12;w++){ var d=diffDays(parseD(todayStr),weekStart(w)); if(d>=0) passed=Math.min(84,passed+Math.min(7,Math.max(0,d+1))); }
+    var left=Math.max(0,84-passed);
+    $('forecast').innerHTML='已打卡 <b>'+ds.length+'</b> 天，日均 <b>'+Math.round(avg)+'</b> 题；按此节奏，剩余约 '+left+' 个计划日预计再完成 <b>'+Math.round(avg*left).toLocaleString()+'</b> 题，总计约 <b>'+Math.round(sum+avg*left).toLocaleString()+'</b> 题（目标 '+Number(state.settings.goal).toLocaleString()+'）。';
+  }
+
+  /* ---------- 今日页 ---------- */
+  function hasRec(ds){
+    var r=state.days[ds];
+    return !!r && ((Number(r.count)||0)>0 || Object.keys(r.done||{}).some(function(x){return r.done[x];}));
+  }
+  function streak(){
+    var n=0, d=parseD(curDate);
+    if(!hasRec(fmt(d))) d=addDays(d,-1); // 今天尚未打卡时，从昨天起算
+    while(n<400 && hasRec(fmt(d))){ n++; d=addDays(d,-1); }
+    return n;
+  }
+  function renderToday(){
+    var info=planInfo(curDate), gs=groupsOf(info), items=flatItems(gs), rec=dayRec(curDate);
+    $('dPick').value=curDate;
+    $('dPhase').textContent=info.off?'未排期 · 沿用最近阶段清单':phaseName(info.phase);
+    $('dWeek').textContent=info.off?'周期外 · 清单照常':('第 '+info.w+' 周 · '+WEEKCN[info.di]);
+    var target=targetOf(info);
+    $('dTarget').textContent=target?('今日参考 '+target+' 题'):'套卷为主 · 题量自定';
+    $('dCount').innerHTML=rec.count+' <span style="font-size:13px;color:var(--sub);font-weight:500">题</span>';
+    $('countInput').value=rec.count||'';
+    $('dayNote').value=rec.note||'';
+    $('dStreak').textContent='连续打卡 '+streak()+' 天';
+
+    var doneN=items.filter(function(it){return rec.done[it.id];}).length;
+    var pct=items.length?Math.round(doneN/items.length*100):0;
+    $('ringN').textContent=pct+'%';
+    $('ringC').setAttribute('stroke-dashoffset', (219.9*(1-pct/100)).toFixed(1));
+    $('taskStat').textContent=doneN+' / '+items.length;
+
+    var html='';
+    gs.forEach(function(g){
+      html+='<div class="group"><div class="g-head"><span class="g-name">'+g.name+'</span>'+(g.hint?'<span class="g-hint">'+g.hint+'</span>':'')+'</div>';
+      g.items.forEach(function(it){
+        var on=!!rec.done[it.id];
+        html+='<label class="task'+(on?' done':'')+'" data-id="'+it.id+'">'
+          +'<input type="checkbox" '+(on?'checked':'')+'><span class="box"></span>'
+          +'<span class="t-body"><span class="t-name">'+it.t+'</span>'
+          +(it.note?'<span class="t-note" style="display:block">'+it.note+'</span>':'')
+          +'</span>'+(it.q?'<span class="qty">'+it.q+'题</span>':'')+'</label>';
+      });
+      html+='</div>';
+    });
+    $('taskList').innerHTML=html;
+    Array.prototype.forEach.call($('taskList').querySelectorAll('.task'),function(el){
+      el.addEventListener('click',function(e){
+        e.preventDefault();
+        var id=el.getAttribute('data-id'), r=dayRec(curDate);
+        r.done[id]=!r.done[id]; save(); renderToday(); renderHeader();
+      });
+    });
+
+    var note='';
+    if(info.off){
+      note='当前日期不在 12 周周期内，<b>每日任务勾选清单照常显示</b>（按最近阶段）；如需对齐实际日程，去「设置」调整起始日期。';
+    }else if(info.phase==='A' && info.di!==6){
+      note='<b>上午绝对不要停下来复盘</b> —— 保持连续刷题节奏，到考场才不会因为一题卡住就慌。复盘统一放到晚上。';
+    }else if(info && info.di===6){
+      note='<b>周日雷打不动：模考 + 周总结</b>，这个闭环是保持进步的关键。周总结详情去「周视图」填写。';
+    }else if(info && info.phase==='B'){
+      note='提速阶段：上午限时刷四大块套题，<b>控时间、找手感</b>；强度较前 5 周递增，日均可能到 300 题左右。';
+    }else if(info && info.phase==='C'){
+      note='冲刺阶段：套卷 + 复盘为主，背诵任务安排到考前，模拟考场节奏直到考试。';
+    }
+    $('todayNotice').innerHTML=note;
+  }
+
+  /* ---------- 周视图 ---------- */
+  function renderWeek(){
+    var w=curWeek, st=weekStart(w), en=addDays(st,6), info={w:w};
+    $('wLabel').textContent='第 '+w+' 周 · '+(w<=5?'查缺补漏':w<=7?'限时提速':'冲刺提分');
+    $('wRange').textContent=fmt(st).slice(5)+' ~ '+fmt(en).slice(5);
+    var sum=0, doneAll=0, taskAll=0, days=0, html='';
+    for(var i=0;i<7;i++){
+      var ds=fmt(addDays(st,i)), r=state.days[ds]||{done:{},count:0};
+      var gs=groupsOf(planInfo(ds)), its=flatItems(gs);
+      var dn=its.filter(function(it){return (r.done||{})[it.id];}).length;
+      var c=Number(r.count)||0; sum+=c; taskAll+=its.length; doneAll+=dn;
+      if(c>0||dn>0) days++;
+      var bar=its.length?Math.round(dn/its.length*100):0;
+      html+='<div class="day'+(ds===curDate?' today':'')+(i===6?' sun':'')+'" data-d="'+ds+'">'
+        +'<div class="dw">'+WEEKCN[i].slice(1)+'</div><div class="dd">'+ds.slice(8)+'</div>'
+        +'<div class="mini-bar"><i style="width:'+bar+'%"></i></div>'
+        +'<div class="dn">'+(c?c+'题':dn+'/'+its.length)+'</div></div>';
+    }
+    $('wStrip').innerHTML=html;
+    Array.prototype.forEach.call($('wStrip').querySelectorAll('.day'),function(el){
+      el.addEventListener('click',function(){ curDate=el.getAttribute('data-d'); renderToday(); switchPage('today'); });
+    });
+    $('wSum').textContent=sum.toLocaleString();
+    $('wRate').textContent=(taskAll?Math.round(doneAll/taskAll*100):0)+'%';
+    $('wDays').textContent=days+'/7';
+    var ref = w<=5?'参考：6 天 × 200 = 1200 题 + 周日模考':w<=7?'参考：约 300 题/天，提速阶段':'参考：套卷 + 复盘，题量自定';
+    $('wRef').textContent='本周节奏 · '+ref;
+    var wk=state.weekly['W'+w]||{};
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wk]'),function(t){ t.value=wk[t.getAttribute('data-wk')]||''; });
+    $('wSumHint').textContent='对应第 '+w+' 周日晚间的四项总结，内容自动保存。';
+    $('wSaved').textContent='';
+  }
+
+  /* ---------- 存储自检（长期使用） ---------- */
+  function timeCN(iso){
+    if(!iso) return '从未';
+    var d=new Date(iso); return isNaN(d.getTime())?'—':d.toLocaleString('zh-CN',{hour12:false});
+  }
+  function renderStorageStat(){
+    var ok=storageOK(), bytes=0, raw='';
+    try{ raw=localStorage.getItem(LS)||''; bytes=new Blob([raw]).size; }catch(e){}
+    if(!isFinite(bytes)||bytes<=0) bytes=raw.length*2;
+    var kb=(bytes/1024).toFixed(1), ds=recordedDays(), wk=Object.keys(state.weekly).length;
+    var html='<div class="row"><span class="muted">本机存储</span><span class="'+(ok?'storage-ok':'storage-bad')+'">'
+      +(ok?'✓ 可写，记录会自动保存':'✗ 不可写（无痕 / 禁用存储），刷新会丢失')+'</span></div>'
+      +'<div class="row" style="margin-top:6px"><span class="muted">已占用</span><span>'+kb+' KB <span class="muted">/ 约 5 MB 上限</span></span></div>'
+      +'<div class="row" style="margin-top:6px"><span class="muted">已记录</span><span>'+ds.length+' 天打卡 · '+wk+' 份周总结</span></div>'
+      +'<div class="row" style="margin-top:6px"><span class="muted">最后保存</span><span>'+timeCN(state.savedAt)+'</span></div>'
+      +'<div class="row" style="margin-top:6px"><span class="muted">上次导出</span><span>'+timeCN(state.lastExport)+'</span></div>';
+    if(!state.lastExport && ds.length) html+='<div class="notice" style="margin-top:10px">已有 '+ds.length+' 天记录但尚未导出过备份，建议现在点一次「导出备份」。</div>';
+    $('storageStat').innerHTML=html;
+    $('btnRestore').style.display=hasBackup()?'':'none';
+  }
+
+  /* ---------- 页面切换 ---------- */
+  function switchPage(p){
+    Array.prototype.forEach.call(document.querySelectorAll('.page'),function(s){s.classList.toggle('on',s.id==='p-'+p);});
+    Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.getAttribute('data-p')===p);});
+    if(p==='week') renderWeek();
+    if(p==='set'){ $('setPre').value=state.settings.preStart; $('setPost').value=state.settings.postStart; $('setGoal').value=state.settings.goal; $('dataStat').textContent='已记录 '+recordedDays().length+' 天打卡、'+Object.keys(state.weekly).length+' 份周总结。'; renderStorageStat(); renderForecast(); renderSyncStat(); }
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){
+    b.addEventListener('click',function(){switchPage(b.getAttribute('data-p'));});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#toc button'),function(b){
+    b.addEventListener('click',function(){
+      var el=$(b.getAttribute('data-sec'));
+      if(!el) return;
+      el.open=true;
+      if(el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+  $('dPrev').addEventListener('click',function(){curDate=fmt(addDays(parseD(curDate),-1));renderToday();});
+  $('dNext').addEventListener('click',function(){curDate=fmt(addDays(parseD(curDate),1));renderToday();});
+  $('dToday').addEventListener('click',function(){curDate=todayStr;renderToday();});
+  $('dPick').addEventListener('change',function(){if(this.value){curDate=this.value;renderToday();}});
+
+  function setCount(v){
+    var r=dayRec(curDate); r.count=Math.max(0,Math.round(Number(v)||0)); save(); renderToday(); renderHeader();
+  }
+  $('countInput').addEventListener('change',function(){setCount(this.value);});
+  $('btnAuto').addEventListener('click',function(){
+    var r=dayRec(curDate), gs=groupsOf(planInfo(curDate)), s=0;
+    flatItems(gs).forEach(function(it){ if(r.done[it.id]) s+=it.q||0; });
+    var before=r.count;
+    setCount(Math.max(before,s));
+    toast(before>s ? '已保留原有 '+before+' 题（高于勾选合计 '+s+' 题）' : '已按勾选合计填入 '+s+' 题');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-add]'),function(c){
+    c.addEventListener('click',function(){setCount(dayRec(curDate).count+Number(c.getAttribute('data-add')));});
+  });
+  $('chipGoal').addEventListener('click',function(){
+    var t=targetOf(planInfo(curDate)), r=dayRec(curDate);
+    if(!t){toast('该阶段不设固定题量，请手动填写');return;}
+    setCount(Math.max(r.count,t)); toast('已补到 '+t+' 题');
+  });
+  $('dayNote').addEventListener('input',function(){dayRec(curDate).note=this.value;save();});
+
+  $('wPrev').addEventListener('click',function(){if(curWeek>1){curWeek--;renderWeek();}});
+  $('wNext').addEventListener('click',function(){if(curWeek<12){curWeek++;renderWeek();}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-wk]'),function(t){
+    t.addEventListener('input',function(){
+      var k='W'+curWeek;
+      if(!state.weekly[k]) state.weekly[k]={};
+      state.weekly[k][t.getAttribute('data-wk')]=t.value; save();
+      $('wSaved').textContent='✓ 已保存';
+    });
+  });
+
+  $('btnSaveSet').addEventListener('click',function(){
+    state.settings.preStart=$('setPre').value||state.settings.preStart;
+    state.settings.postStart=$('setPost').value||state.settings.postStart;
+    state.settings.goal=Math.max(1,Number($('setGoal').value)||15000);
+    save(); curWeek=planInfo(curDate).w; renderToday(); renderHeader(); toast('设置已保存');
+  });
+  $('btnExport').addEventListener('click',function(){
+    state.lastExport=new Date().toISOString(); save();
+    var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='行测备考打卡备份_'+todayStr+'.json'; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+    renderStorageStat(); toast('备份已导出');
+  });
+  $('btnImport').addEventListener('click',function(){$('fileInput').click();});
+  $('fileInput').addEventListener('change',function(){
+    var f=this.files[0]; if(!f) return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var s=JSON.parse(rd.result);
+        if(!isObj(s) || !isObj(s.days)) throw new Error('bad');
+        var ns=normalize(s);
+        saveBackup();                 // 覆盖前先留一份，可一键恢复
+        state=ns; save(); renderToday(); renderHeader(); switchPage('set'); toast('导入成功');
+      }catch(e){ toast('文件格式不正确，原数据未改动'); }
+    };
+    rd.readAsText(f); this.value='';
+  });
+  $('btnRestore').addEventListener('click',function(){
+    if(!hasBackup()) return;
+    if(!confirm('用「导入 / 清空前」的数据覆盖当前记录？当前未导出的改动会丢失。')) return;
+    try{
+      state=normalize(JSON.parse(localStorage.getItem(LS_BAK)));
+      save(); renderToday(); renderHeader(); switchPage('set'); toast('已恢复导入前数据');
+    }catch(e){ toast('备份损坏，无法恢复'); }
+  });
+  $('btnClear').addEventListener('click',function(){
+    if(confirm('确定清空全部打卡记录、题量和周总结吗？系统会自动留一份导入前数据，可用「恢复导入前数据」找回。')){
+      saveBackup(); state=clone(DEFAULTS); save(); renderToday(); renderHeader(); switchPage('set'); toast('已清空（可恢复）');
+    }
+  });
+  /* 同一浏览器多标签同时打开时互相同步，避免后写的标签覆盖前写的 */
+  window.addEventListener('storage',function(e){
+    if(e.key!==LS || !e.newValue) return;
+    try{
+      state=normalize(JSON.parse(e.newValue));
+      renderToday(); renderHeader();
+      if($('p-week').classList.contains('on')) renderWeek();
+      if($('p-set').classList.contains('on')) renderStorageStat();
+      toast('已同步另一标签页的打卡');
+    }catch(err){}
+  });
+
+  /* ---------- 云同步（GitHub 私密 Gist） ---------- */
+  function loadSyncCfg(){
+    try{ var c=JSON.parse(localStorage.getItem(LS_SYNC)||'{}'); return isObj(c)?c:{}; }catch(e){ return {}; }
+  }
+  function saveSyncCfg(){ try{ localStorage.setItem(LS_SYNC, JSON.stringify(syncCfg)); }catch(e){} }
+  /* 只写本机、不改 savedAt（用于写入从云端拿到 / 合并后的数据） */
+  function writeLocal(){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){} }
+  function refreshAll(){
+    renderToday(); renderHeader();
+    if($('p-week').classList.contains('on')) renderWeek();
+    if($('p-set').classList.contains('on')){ renderStorageStat(); renderForecast(); }
+  }
+  function gh(path, method, body){
+    var opt={ method:method||'GET', cache:'no-store', headers:{
+      'Authorization':'Bearer '+syncCfg.token,
+      'Accept':'application/vnd.github+json',
+      'X-GitHub-Api-Version':'2022-11-28'
+    }};
+    if(body){ opt.headers['Content-Type']='application/json'; opt.body=JSON.stringify(body); }
+    return fetch('https://api.github.com'+path, opt).then(function(r){
+      if(!r.ok){ var e=new Error('HTTP '+r.status); e.status=r.status; throw e; }
+      return r.status===204 ? null : r.json();
+    });
+  }
+  async function findOrCreateGist(){
+    for(var page=1; page<=10; page++){
+      var list=await gh('/gists?per_page=100&page='+page);
+      for(var i=0;i<list.length;i++){ if(list[i].files && list[i].files[SYNC_FILE]) return list[i].id; }
+      if(list.length<100) break;
+    }
+    var files={}; files[SYNC_FILE]={content:JSON.stringify(state)};
+    var g=await gh('/gists','POST',{description:'行测备考打卡 · 云同步数据（请勿手动删除）', public:false, files:files});
+    return g.id;
+  }
+  async function fetchRemote(){
+    var g=await gh('/gists/'+syncCfg.gistId);
+    var f=g.files && g.files[SYNC_FILE];
+    if(!f) return null;
+    var text=f.content;
+    if(f.truncated && f.raw_url) text=await fetch(f.raw_url,{cache:'no-store'}).then(function(r){ return r.text(); });
+    try{ var p=JSON.parse(text); return isObj(p)?normalize(p):null; }catch(e){ return null; }
+  }
+  async function pushRemote(snapshot){
+    var files={}; files[SYNC_FILE]={content:JSON.stringify(snapshot)};
+    await gh('/gists/'+syncCfg.gistId,'PATCH',{files:files});
+  }
+  /* 两边都改过时合并：较新的一份为主，另一份独有的日期 / 周总结全部保留；
+     同一天勾选取并集、题量取较大值、备注主份为空时用另一份 */
+  function mergeStates(a, b){
+    var main=(a.savedAt||'')>=(b.savedAt||'') ? a : b, other=main===a ? b : a;
+    var out=clone(main);
+    Object.keys(other.days).forEach(function(k){
+      var o=other.days[k], m=out.days[k];
+      if(!m){ out.days[k]=clone(o); return; }
+      Object.keys(o.done).forEach(function(id){ m.done[id]=true; });
+      m.count=Math.max(m.count, o.count);
+      if(!m.note && o.note) m.note=o.note;
+    });
+    Object.keys(other.weekly).forEach(function(k){
+      if(!out.weekly[k]){ out.weekly[k]=clone(other.weekly[k]); return; }
+      ['a','b','c','d'].forEach(function(f){ if(!out.weekly[k][f] && other.weekly[k][f]) out.weekly[k][f]=other.weekly[k][f]; });
+    });
+    if((other.lastExport||'')>(out.lastExport||'')) out.lastExport=other.lastExport;
+    out.version=VERSION; out.savedAt=new Date().toISOString();
+    return out;
+  }
+  var syncCfg=loadSyncCfg(), syncing=false, syncAgain=false, syncTimer=null, syncErr='';
+  function scheduleSync(ms){
+    if(!syncCfg || !syncCfg.token) return;
+    clearTimeout(syncTimer); syncTimer=setTimeout(syncNow, ms||0);
+  }
+  async function syncNow(manual){
+    if(!syncCfg.token) return;
+    if(syncing){ syncAgain=true; return; }
+    syncing=true; syncErr=''; renderSyncStat();
+    try{
+      if(!syncCfg.gistId){ syncCfg.gistId=await findOrCreateGist(); saveSyncCfg(); }
+      var startAt=state.savedAt;
+      var remote=await fetchRemote();
+      var localChanged=state.savedAt!==syncCfg.localAt;
+      var remoteChanged=!!remote && remote.savedAt!==syncCfg.base;
+      if(remoteChanged && !localChanged && state.savedAt===startAt){
+        state=remote; writeLocal(); refreshAll(); toast('已同步云端最新记录');
+      }else if(remoteChanged){
+        state=mergeStates(state, remote); writeLocal(); refreshAll();
+        await pushRemote(state); toast('已合并本机与云端记录');
+      }else if(localChanged || !remote){
+        await pushRemote(state);
+      }
+      syncCfg.base=state.savedAt; syncCfg.localAt=state.savedAt;
+      syncCfg.lastSync=new Date().toISOString(); saveSyncCfg();
+      if(manual) toast('同步完成');
+    }catch(e){
+      if(e.status===401){ syncErr='Token 无效或已过期，请断开后重新填写'; }
+      else if(e.status===404){ syncErr='云端数据找不到了，下次同步会重新创建'; syncCfg.gistId=''; syncCfg.base=''; saveSyncCfg(); }
+      else if(e.status===403||e.status===429){ syncErr='GitHub 暂时限流或 Token 缺少 gist 权限，稍后自动重试'; }
+      else if(!navigator.onLine||e instanceof TypeError){ syncErr='当前离线，记录已存本机，联网后自动同步'; }
+      else{ syncErr='同步失败（'+(e.message||'未知错误')+'），稍后自动重试'; }
+      if(manual) toast(syncErr);
+    }finally{
+      syncing=false; renderSyncStat();
+      if(syncAgain){ syncAgain=false; scheduleSync(500); }
+    }
+  }
+  function renderSyncStat(){
+    var on=!!syncCfg.token, el=$('syncStat'), html;
+    $('syncSetup').style.display=on?'none':'';
+    $('syncOn').style.display=on?'flex':'none';
+    if(!on){ html='<div class="row"><span class="muted">状态</span><span class="muted">未开启，仅保存在本设备</span></div>'; }
+    else{
+      var dirty=state.savedAt!==syncCfg.localAt;
+      var cls=syncErr?'storage-bad':(syncing||dirty?'storage-wait':'storage-ok');
+      var txt=syncErr?('✗ '+syncErr):(syncing?'同步中…':(dirty?'有改动待上传':'✓ 已与云端一致'));
+      html='<div class="row"><span class="muted">状态</span><span class="'+cls+'" style="text-align:right">'+txt+'</span></div>'
+        +'<div class="row" style="margin-top:6px"><span class="muted">上次同步</span><span>'+timeCN(syncCfg.lastSync)+'</span></div>';
+      if(syncCfg.gistId) html+='<div class="row" style="margin-top:6px"><span class="muted">云端位置</span><a style="color:var(--main)" target="_blank" rel="noopener" href="https://gist.github.com/'+encodeURIComponent(syncCfg.gistId)+'">查看私密 Gist</a></div>';
+    }
+    el.innerHTML=html;
+  }
+  $('btnSyncConnect').addEventListener('click',function(){
+    var t=$('syncToken').value.trim();
+    if(!t){ toast('请先粘贴 GitHub Token'); return; }
+    syncCfg={ token:t, gistId:'', base:'', localAt:'', lastSync:'' };   // localAt 为空 → 首次必与云端合并，不会丢本机记录
+    saveSyncCfg(); $('syncToken').value=''; syncNow(true);
+  });
+  $('btnSyncNow').addEventListener('click',function(){ syncNow(true); });
+  $('btnSyncOff').addEventListener('click',function(){
+    var b=this;
+    if(b.getAttribute('data-confirm')!=='1'){
+      b.setAttribute('data-confirm','1'); b.textContent='再点一次确认断开';
+      setTimeout(function(){ b.removeAttribute('data-confirm'); b.textContent='断开本设备'; },3000);
+      return;
+    }
+    b.removeAttribute('data-confirm'); b.textContent='断开本设备';
+    syncCfg={}; try{ localStorage.removeItem(LS_SYNC); }catch(e){}
+    syncErr=''; renderSyncStat(); toast('本设备已停止同步，本机与云端数据都保留');
+  });
+  document.addEventListener('visibilitychange',function(){ scheduleSync(document.visibilityState==='visible'?300:0); });
+  window.addEventListener('online',function(){ scheduleSync(500); });
+  setInterval(function(){ if(document.visibilityState==='visible') scheduleSync(0); }, 5*60*1000);
+
+  /* ---------- 启动 ---------- */
+  if(needMigrate) save();   // 旧版本数据结构静默升级
+  renderHeader(); renderToday(); renderSyncStat();
+  scheduleSync(0);
+})();
+</script>
+</body>
+</html>
