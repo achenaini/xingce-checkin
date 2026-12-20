@@ -917,6 +917,14 @@
     return out;
   }
   var syncCfg=loadSyncCfg(), syncing=false, syncAgain=false, syncTimer=null, syncErr='';
+  /* 专属连接链接：网址末尾带 #token=xxx 打开一次即自动连上，随后从地址栏抹掉 Token */
+  (function(){
+    var m=/^#token=([A-Za-z0-9_]+)$/.exec(location.hash||'');
+    if(!m) return;
+    if(syncCfg.token!==m[1]) syncCfg={ token:m[1], gistId:'', base:'', localAt:'', lastSync:'' };
+    saveSyncCfg();
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){ location.hash=''; }
+  })();
   function scheduleSync(ms){
     if(!syncCfg || !syncCfg.token) return;
     clearTimeout(syncTimer); syncTimer=setTimeout(syncNow, ms||0);
